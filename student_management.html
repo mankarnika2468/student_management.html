@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+    <style>
+        *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: "Poppins", Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#667eea,#764ba2,#6dd5ed);
+    background-size:300% 300%;
+    animation:bgMove 10s ease infinite;
+    padding:30px;
+}
+
+@keyframes bgMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    background:rgba(255,255,255,0.18);
+    backdrop-filter:blur(15px);
+    -webkit-backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,0.3);
+    border-radius:20px;
+    padding:35px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.25);
+    text-align:center;
+}
+
+h1{
+    color:white;
+    font-size:34px;
+    margin-bottom:30px;
+    letter-spacing:1px;
+    text-shadow:2px 2px 8px rgba(0,0,0,0.3);
+}
+
+button{
+    padding:13px 22px;
+    margin:10px;
+    border:none;
+    border-radius:40px;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:bold;
+    color:white;
+    background:linear-gradient(135deg,#00c6ff,#0072ff);
+    transition:0.3s;
+    box-shadow:0 8px 20px rgba(0,114,255,0.3);
+}
+
+button:hover{
+    transform:translateY(-4px) scale(1.05);
+    background:linear-gradient(135deg,#ff512f,#dd2476);
+    box-shadow:0 10px 25px rgba(221,36,118,0.4);
+}
+
+button:active{
+    transform:scale(0.95);
+}
+
+#output{
+    margin-top:30px;
+    background:white;
+    border-radius:15px;
+    padding:25px;
+    min-height:220px;
+    text-align:left;
+    font-size:17px;
+    line-height:1.8;
+    color:#333;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+    border-left:8px solid #0072ff;
+    overflow:auto;
+    animation:fadeIn 0.4s ease;
+}
+
+#output h3{
+    color:#0072ff;
+    margin-bottom:15px;
+    border-bottom:2px solid #e0e0e0;
+    padding-bottom:8px;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(15px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#0072ff;
+    border-radius:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:#f1f1f1;
+}
+
+@media(max-width:768px){
+
+    .container{
+        padding:25px;
+    }
+
+    h1{
+        font-size:28px;
+    }
+
+    button{
+        width:100%;
+        margin:8px 0;
+    }
+
+    #output{
+        font-size:15px;
+    }
+
+}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Student Management System</h1>
+
+    <button onclick="showAllStudents()">All Students</button>
+    <button onclick="showPassedStudents()">Passed</button>
+    <button onclick="showFailedStudents()">Failed</button>
+    <button onclick="findTopper()">Find Topper</button>
+    <button onclick="showAverage()">Average</button>
+    <button onclick="checkFailedStudents()">Check Failed Students</button>
+    <button onclick="checkAllStudentsPassed()">Check All Passed</button>
+    <div id="output"></div>
+</div>
+
+<script>
+
+const students = [
+    { id: 104, name: "Rahul", score: 58 },
+    { id: 101, name: "Yash", score: 85 },
+    { id: 105, name: "Amit", score: 73 },
+    { id: 102, name: "Bob", score: 42 },
+    { id: 103, name: "Yogesh", score: 91 }
+];
+
+const PASSING_SCORE = 60;
+
+function showAllStudents() {
+
+    const sortedStudents = [...students].sort((a,b)=>
+        a.name.localeCompare(b.name)
+    );
+
+    const result = sortedStudents.map(student => {
+        const status = student.score >= PASSING_SCORE ? "Pass" : "Fail";
+
+        return `ID: ${student.id} | Name: ${student.name} | Score: ${student.score} (${status})`;
+    });
+
+    document.getElementById("output").innerHTML =
+        "<h3>All Students</h3>" + result.join("<br>");
+}
+
+function showPassedStudents() {
+
+    const passed = students.filter(student =>
+        student.score >= PASSING_SCORE
+    );
+
+    let result = "<h3>Passed Students</h3>";
+
+    passed.forEach(student => {
+        result += `${student.name} - ${student.score}<br>`;
+    });
+
+    document.getElementById("output").innerHTML = result;
+}
+
+function showFailedStudents() {
+
+    const failed = students.filter(student =>
+        student.score < PASSING_SCORE
+    );
+
+    let result = "<h3>Failed Students</h3>";
+
+    failed.forEach(student => {
+        result += `${student.name} - ${student.score}<br>`;
+    });
+
+    document.getElementById("output").innerHTML = result;
+}
+
+function findTopper() {
+
+    const topper = students.find(student =>
+        student.score === 91
+    );
+
+    document.getElementById("output").innerHTML =
+        `<h3>Topper</h3>
+        Name: ${topper.name}<br>
+        Score: ${topper.score}`;
+}
+
+function showAverage() {
+
+    const total = students.reduce(
+        (sum, student) => sum + student.score,
+        0
+    );
+
+    const avg = (total / students.length).toFixed(2);
+
+    document.getElementById("output").innerHTML =
+        `<h3>Average Marks</h3>${avg}`;
+}
+
+function checkFailedStudents() {
+
+    const anyFailed = students.some(
+        student => student.score < PASSING_SCORE
+    );
+
+    document.getElementById("output").innerHTML =
+        `<h3>Failed Student Check</h3>
+        Any Student Failed? ${anyFailed}`;
+}
+
+function checkAllStudentsPassed() {
+
+    const allPassed = students.every(
+        student => student.score >= PASSING_SCORE
+    );
+
+    document.getElementById("output").innerHTML =
+        `<h3>All Students Passed</h3>
+        All Students Passed? ${allPassed}`;
+}
+
+</script>
+
+</body>
+</html>
